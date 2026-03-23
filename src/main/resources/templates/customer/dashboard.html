@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Dashboard | TurfBook</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --green: #16a34a; --dark: #0f172a; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; min-height: 100vh; }
+
+        .navbar { background: var(--dark); padding: 14px 0; }
+        .navbar-brand { font-size: 22px; font-weight: 800; color: #fff !important; }
+        .navbar-brand span { color: #4ade80; }
+        .nav-link { color: rgba(255,255,255,0.75) !important; font-weight: 500; }
+        .nav-link:hover { color: #fff !important; }
+        .btn-logout { background: none; border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.8) !important; border-radius: 8px; padding: 6px 14px; cursor: pointer; font-size: 14px; }
+
+        .page-header { background: linear-gradient(135deg, #0f172a, #1a3a2a); color: #fff; padding: 80px 0 60px; }
+        .page-header h1 { font-size: 34px; font-weight: 800; }
+        .page-header p { color: rgba(255,255,255,0.65); margin-top: 6px; }
+
+        .content { max-width: 1100px; margin: -30px auto 60px; padding: 0 20px; }
+
+        /* STAT CARDS */
+        .stat-card { background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); position: relative; overflow: hidden; }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+        .stat-card.total::before { background: #3b82f6; }
+        .stat-card.confirmed::before { background: var(--green); }
+        .stat-card.cancelled::before { background: #dc2626; }
+        .stat-label { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value { font-size: 38px; font-weight: 800; color: var(--dark); margin: 8px 0; line-height: 1; }
+        .stat-icon { position: absolute; top: 20px; right: 20px; font-size: 30px; opacity: 0.1; }
+
+        /* ACTION CARDS */
+        .action-card { background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); text-decoration: none; color: var(--dark); transition: all .3s; text-align: center; display: block; }
+        .action-card:hover { transform: translateY(-6px); box-shadow: 0 12px 28px rgba(0,0,0,0.12); color: var(--dark); }
+        .action-card i { font-size: 34px; margin-bottom: 12px; display: block; }
+        .action-card.green i { color: var(--green); }
+        .action-card.blue i { color: #3b82f6; }
+        .action-card h6 { font-weight: 700; font-size: 15px; }
+        .action-card p { color: #64748b; font-size: 13px; margin-top: 4px; }
+
+        /* RECENT BOOKINGS */
+        .section-card { background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-top: 24px; }
+        .section-card h5 { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+        .booking-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+        .booking-row:last-child { border-bottom: none; }
+        .b-icon { width: 42px; height: 42px; border-radius: 10px; background: #f0fdf4; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .b-name { font-size: 14px; font-weight: 700; }
+        .b-meta { font-size: 12px; color: #64748b; }
+        .b-price { font-weight: 700; color: var(--green); font-size: 15px; margin-left: auto; }
+        .badge-confirmed { background: #dcfce7; color: #16a34a; padding: 3px 10px; border-radius: 50px; font-size: 11px; font-weight: 700; }
+        .badge-cancelled { background: #fee2e2; color: #dc2626; padding: 3px 10px; border-radius: 50px; font-size: 11px; font-weight: 700; }
+        .empty-msg { text-align: center; padding: 30px; color: #64748b; font-size: 14px; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">Turf<span>Book</span></a>
+        <div class="navbar-nav ms-auto d-flex flex-row align-items-center gap-3">
+            <a class="nav-link" th:href="@{/}">Home</a>
+            <a class="nav-link" th:href="@{/turfs}">Browse Turfs</a>
+            <a class="nav-link active" th:href="@{/customer/dashboard}">Dashboard</a>
+            <a class="nav-link" th:href="@{/customer/my-bookings}">My Bookings</a>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="page-header">
+    <div class="container">
+        <h1>👋 Welcome, <span th:text="${username}">Player</span>!</h1>
+        <p>Track your bookings and find new turfs to play on.</p>
+    </div>
+</div>
+
+<div class="content">
+    <!-- STATS -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card total">
+                <i class="fas fa-calendar-alt stat-icon"></i>
+                <div class="stat-label">Total Bookings</div>
+                <div class="stat-value" th:text="${totalCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card confirmed">
+                <i class="fas fa-check-circle stat-icon"></i>
+                <div class="stat-label">Confirmed</div>
+                <div class="stat-value" th:text="${confirmedCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card cancelled">
+                <i class="fas fa-times-circle stat-icon"></i>
+                <div class="stat-label">Cancelled</div>
+                <div class="stat-value" th:text="${cancelledCount}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <a th:href="@{/turfs}" class="action-card green">
+                <i class="fas fa-search"></i>
+                <h6>Browse All Turfs</h6>
+                <p>Find and book premium sports venues near you</p>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a th:href="@{/customer/my-bookings}" class="action-card blue">
+                <i class="fas fa-calendar-check"></i>
+                <h6>My Bookings</h6>
+                <p>View history and manage your bookings</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- RECENT BOOKINGS -->
+    <div class="section-card">
+        <h5><i class="fas fa-history me-2 text-success"></i>Recent Bookings</h5>
+
+        <div th:if="${bookings != null and !bookings.isEmpty()}">
+            <div th:each="booking, i : ${bookings}" th:if="${i.index < 5}" class="booking-row">
+                <div class="b-icon">🏟</div>
+                <div>
+                    <div class="b-name" th:text="${booking.turfName}">Turf</div>
+                    <div class="b-meta">
+                        <span th:text="${booking.bookingDate}">Date</span> •
+                        <span th:text="${booking.timeSlot}">Slot</span>
+                    </div>
+                </div>
+                <span th:if="${booking.status == 'CONFIRMED'}" class="badge-confirmed">Confirmed</span>
+                <span th:if="${booking.status == 'CANCELLED'}" class="badge-cancelled">Cancelled</span>
+                <div class="b-price">₹<span th:text="${booking.totalPrice}">0</span></div>
+            </div>
+        </div>
+
+        <div class="empty-msg" th:if="${bookings == null or bookings.isEmpty()}">
+            No bookings yet. <a th:href="@{/turfs}" class="text-success fw-bold">Browse turfs to book →</a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

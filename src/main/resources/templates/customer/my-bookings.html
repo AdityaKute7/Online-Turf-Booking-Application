@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Bookings | TurfBook</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --green: #16a34a; --dark: #0f172a; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; min-height: 100vh; }
+
+        .navbar { background: var(--dark); padding: 14px 0; }
+        .navbar-brand { font-size: 22px; font-weight: 800; color: #fff !important; }
+        .navbar-brand span { color: #4ade80; }
+        .nav-link { color: rgba(255,255,255,0.75) !important; font-weight: 500; }
+        .nav-link:hover { color: #fff !important; }
+        .btn-logout { background: none; border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.8) !important; border-radius: 8px; padding: 6px 14px; cursor: pointer; font-size: 14px; }
+
+        .page-header { background: linear-gradient(135deg, #0f172a, #1a3a2a); color: #fff; padding: 80px 0 50px; text-align: center; }
+        .page-header h1 { font-size: 36px; font-weight: 800; }
+        .page-header p { color: rgba(255,255,255,0.7); margin-top: 8px; }
+
+        .content { max-width: 1100px; margin: -40px auto 60px; padding: 0 20px; }
+
+        /* STAT CARDS */
+        .stat-row { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+        .mini-stat { flex: 1; min-width: 130px; background: #fff; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); text-align: center; }
+        .mini-stat .num { font-size: 28px; font-weight: 800; }
+        .mini-stat .lbl { font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .mini-stat.green .num { color: var(--green); }
+        .mini-stat.red .num { color: #dc2626; }
+        .mini-stat.blue .num { color: #3b82f6; }
+
+        .success-toast { background: #f0fdf4; border: 1px solid #86efac; color: #16a34a; padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; margin-bottom: 20px; }
+
+        /* BOOKING CARDS */
+        .booking-card { background: #fff; border-radius: 18px; padding: 20px 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); display: flex; gap: 20px; align-items: center; margin-bottom: 14px; transition: .2s; border-left: 4px solid var(--green); }
+        .booking-card.cancelled { border-left-color: #dc2626; opacity: 0.75; }
+        .booking-card:hover { transform: translateX(4px); }
+        .booking-icon { width: 54px; height: 54px; border-radius: 14px; background: #f0fdf4; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+        .booking-card.cancelled .booking-icon { background: #fef2f2; }
+        .booking-info { flex: 1; }
+        .booking-info h6 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .booking-info .meta { font-size: 13px; color: #64748b; }
+        .booking-info .meta span { margin-right: 16px; }
+        .booking-price { font-size: 20px; font-weight: 800; color: var(--green); flex-shrink: 0; }
+        .badge-status { padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: 700; }
+        .badge-confirmed { background: #dcfce7; color: #16a34a; }
+        .badge-cancelled { background: #fee2e2; color: #dc2626; }
+        .btn-cancel { background: #fef2f2; color: #dc2626; border: none; padding: 7px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: .2s; margin-left: 10px; }
+        .btn-cancel:hover { background: #dc2626; color: #fff; }
+
+        .empty-state { text-align: center; padding: 80px 20px; background: #fff; border-radius: 20px; color: #64748b; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+        .empty-state i { font-size: 60px; margin-bottom: 20px; display: block; color: #cbd5e1; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">Turf<span>Book</span></a>
+        <div class="navbar-nav ms-auto d-flex flex-row align-items-center gap-3">
+            <a class="nav-link" th:href="@{/}">Home</a>
+            <a class="nav-link" th:href="@{/turfs}">Browse Turfs</a>
+            <a class="nav-link active" th:href="@{/customer/my-bookings}">My Bookings</a>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="page-header">
+    <h1>📋 My Bookings</h1>
+    <p>Track all your turf reservations in one place</p>
+</div>
+
+<div class="content">
+    <div class="success-toast" th:if="${param.success}">
+        <i class="fas fa-check-circle me-2"></i>Booking confirmed successfully!
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-row" th:if="${bookings != null}">
+        <div class="mini-stat blue">
+            <div class="num" th:text="${bookings.size()}">0</div>
+            <div class="lbl">Total</div>
+        </div>
+        <div class="mini-stat green">
+            <div class="num" th:text="${#lists.count(bookings, b -> b.status == 'CONFIRMED')}">0</div>
+            <div class="lbl">Confirmed</div>
+        </div>
+        <div class="mini-stat red">
+            <div class="num" th:text="${#lists.count(bookings, b -> b.status == 'CANCELLED')}">0</div>
+            <div class="lbl">Cancelled</div>
+        </div>
+    </div>
+
+    <!-- Booking Cards -->
+    <div th:if="${bookings != null and !bookings.isEmpty()}">
+        <div th:each="booking : ${bookings}"
+             class="booking-card"
+             th:classappend="${booking.status == 'CANCELLED' ? ' cancelled' : ''}">
+
+            <div class="booking-icon">
+                <span th:if="${booking.status == 'CONFIRMED'}">🏟</span>
+                <span th:if="${booking.status == 'CANCELLED'}">❌</span>
+            </div>
+
+            <div class="booking-info">
+                <h6 th:text="${booking.turfName}">Turf Name</h6>
+                <div class="meta">
+                    <span><i class="fas fa-map-marker-alt me-1 text-success"></i><span th:text="${booking.turfLocation}">Location</span></span>
+                    <span><i class="fas fa-calendar me-1 text-primary"></i><span th:text="${booking.bookingDate}">Date</span></span>
+                    <span><i class="fas fa-clock me-1 text-warning"></i><span th:text="${booking.timeSlot}">Slot</span></span>
+                </div>
+                <div class="mt-2">
+                    <span th:if="${booking.status == 'CONFIRMED'}" class="badge-status badge-confirmed">✓ Confirmed</span>
+                    <span th:if="${booking.status == 'CANCELLED'}" class="badge-status badge-cancelled">✗ Cancelled</span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column align-items-end gap-2">
+                <div class="booking-price">₹<span th:text="${booking.totalPrice}">0</span></div>
+                <form th:if="${booking.status == 'CONFIRMED'}"
+                      th:action="@{/customer/cancel/{id}(id=${booking.id})}" method="post"
+                      onsubmit="return confirm('Cancel this booking?')">
+                    <button type="submit" class="btn-cancel"><i class="fas fa-times me-1"></i>Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="empty-state" th:if="${bookings == null or bookings.isEmpty()}">
+        <i class="fas fa-calendar-times"></i>
+        <h5 class="fw-bold text-dark">No bookings yet</h5>
+        <p>Browse turfs and make your first booking!</p>
+        <a th:href="@{/turfs}" class="btn btn-success mt-3"><i class="fas fa-search me-2"></i>Browse Turfs</a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

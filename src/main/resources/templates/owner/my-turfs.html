@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Turfs | TurfBook</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --green: #16a34a; --dark: #0f172a; --sidebar-w: 240px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; display: flex; min-height: 100vh; }
+        .sidebar { width: var(--sidebar-w); background: var(--dark); color: #fff; padding: 28px 16px; position: fixed; height: 100vh; z-index: 100; display: flex; flex-direction: column; }
+        .sidebar .brand { font-size: 22px; font-weight: 800; padding: 0 10px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .sidebar .brand span { color: #4ade80; }
+        .sidebar nav { margin-top: 20px; flex: 1; }
+        .sidebar nav a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 10px; color: rgba(255,255,255,0.65); text-decoration: none; font-size: 14px; font-weight: 500; margin-bottom: 4px; transition: .2s; }
+        .sidebar nav a:hover, .sidebar nav a.active { background: rgba(255,255,255,0.1); color: #fff; }
+        .sidebar nav a i { width: 18px; }
+        .sidebar .logout-form { margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.08); }
+        .btn-logout-side { width: 100%; background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.65); border: none; border-radius: 10px; padding: 11px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: .2s; }
+        .btn-logout-side:hover { background: rgba(239,68,68,0.15); color: #f87171; }
+
+        .main { margin-left: var(--sidebar-w); padding: 36px; flex: 1; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+        .page-header h2 { font-size: 26px; font-weight: 800; }
+        .btn-add { background: var(--green); color: #fff; border: none; padding: 10px 22px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; transition: .2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-add:hover { background: #15803d; color: #fff; }
+
+        .turf-card { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); transition: .3s; }
+        .turf-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+        .turf-card img { width: 100%; height: 190px; object-fit: cover; }
+        .turf-card-body { padding: 18px; }
+        .turf-name { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+        .turf-meta { font-size: 13px; color: #64748b; margin-bottom: 4px; }
+        .sport-badge { display: inline-block; padding: 3px 10px; border-radius: 50px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; }
+        .badge-green { background: #dcfce7; color: #16a34a; }
+        .badge-yellow { background: #fef9c3; color: #a16207; }
+        .badge-pink { background: #fce7f3; color: #be185d; }
+        .badge-purple { background: #f3e8ff; color: #7c3aed; }
+        .price-tag { font-size: 20px; font-weight: 800; color: var(--green); }
+        .price-tag small { font-size: 12px; color: #64748b; font-weight: 500; }
+        .btn-delete { background: #fef2f2; color: #dc2626; border: none; padding: 9px 18px; border-radius: 9px; font-weight: 600; font-size: 13px; cursor: pointer; width: 100%; transition: .2s; margin-top: 10px; }
+        .btn-delete:hover { background: #dc2626; color: #fff; }
+        .empty-state { text-align: center; padding: 80px 20px; background: #fff; border-radius: 20px; color: #64748b; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+        .empty-state i { font-size: 60px; margin-bottom: 20px; display: block; color: #cbd5e1; }
+
+        .success-toast { background: #f0fdf4; border: 1px solid #86efac; color: #16a34a; padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="brand">Turf<span>Book</span></div>
+    <nav>
+        <a th:href="@{/owner/dashboard}"><i class="fas fa-chart-pie"></i> Dashboard</a>
+        <a th:href="@{/owner/add-turf}"><i class="fas fa-plus-circle"></i> Add Turf</a>
+        <a th:href="@{/owner/my-turfs}" class="active"><i class="fas fa-map-marked-alt"></i> My Turfs</a>
+        <a th:href="@{/owner/bookings}"><i class="fas fa-calendar-check"></i> Bookings</a>
+        <a th:href="@{/}"><i class="fas fa-home"></i> Home</a>
+    </nav>
+    <div class="logout-form">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn-logout-side"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </form>
+    </div>
+</aside>
+
+<main class="main">
+    <div class="page-header">
+        <h2><i class="fas fa-map-marked-alt text-success me-2"></i>My Turfs</h2>
+        <a th:href="@{/owner/add-turf}" class="btn-add"><i class="fas fa-plus"></i> Add New Turf</a>
+    </div>
+
+    <div class="success-toast" th:if="${param.added}">
+        <i class="fas fa-check-circle me-2"></i>Turf added successfully!
+    </div>
+
+    <div class="row g-4" th:if="${turfs != null and !turfs.isEmpty()}">
+        <div class="col-md-4" th:each="turf : ${turfs}">
+            <div class="turf-card">
+                <img th:src="${turf.imagePath}" th:alt="${turf.name}"
+                     onerror="this.src='https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=500&auto=format&fit=crop&q=60'">
+                <div class="turf-card-body">
+                    <span class="sport-badge"
+                          th:classappend="${turf.sport == 'CRICKET' ? 'badge-yellow' : (turf.sport == 'BADMINTON' ? 'badge-pink' : (turf.sport == 'BOX_CRICKET' ? 'badge-purple' : 'badge-green'))}"
+                          th:text="${turf.sport}">Sport</span>
+                    <h5 class="turf-name" th:text="${turf.name}">Name</h5>
+                    <p class="turf-meta"><i class="fas fa-map-marker-alt me-1 text-success"></i><span th:text="${turf.location}">Location</span></p>
+                    <p class="turf-meta" th:if="${turf.description}" th:text="${#strings.abbreviate(turf.description, 70)}"></p>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <div class="price-tag">₹<span th:text="${turf.pricePerHour}">0</span><small>/hr</small></div>
+                    </div>
+                    <form th:action="@{/owner/delete-turf/{id}(id=${turf.id})}" method="post"
+                          onsubmit="return confirm('Are you sure you want to delete this turf?')">
+                        <button type="submit" class="btn-delete"><i class="fas fa-trash me-2"></i>Delete Turf</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="empty-state" th:if="${turfs == null or turfs.isEmpty()}">
+        <i class="fas fa-map-marker-alt"></i>
+        <h5 class="fw-bold text-dark">No Turfs Listed Yet</h5>
+        <p>Start listing your turfs to get bookings from customers.</p>
+        <a th:href="@{/owner/add-turf}" class="btn btn-success mt-3"><i class="fas fa-plus me-2"></i>Add Your First Turf</a>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

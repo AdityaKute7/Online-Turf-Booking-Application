@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Owner Dashboard | TurfBook</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --green: #16a34a; --dark: #0f172a; --sidebar-w: 240px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar { width: var(--sidebar-w); background: var(--dark); color: #fff; display: flex; flex-direction: column; padding: 28px 16px; position: fixed; height: 100vh; z-index: 100; }
+        .sidebar .brand { font-size: 22px; font-weight: 800; padding: 0 10px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .sidebar .brand span { color: #4ade80; }
+        .sidebar nav { margin-top: 20px; flex: 1; }
+        .sidebar nav a {
+            display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 10px;
+            color: rgba(255,255,255,0.65); text-decoration: none; font-size: 14px; font-weight: 500;
+            margin-bottom: 4px; transition: .2s;
+        }
+        .sidebar nav a:hover, .sidebar nav a.active { background: rgba(255,255,255,0.1); color: #fff; }
+        .sidebar nav a i { width: 18px; }
+        .sidebar .logout-form { margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.08); }
+        .btn-logout-side {
+            width: 100%; background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.65);
+            border: none; border-radius: 10px; padding: 11px; font-size: 14px; cursor: pointer;
+            display: flex; align-items: center; gap: 10px; transition: .2s;
+        }
+        .btn-logout-side:hover { background: rgba(239,68,68,0.15); color: #f87171; }
+
+        /* MAIN CONTENT */
+        .main { margin-left: var(--sidebar-w); padding: 36px; flex: 1; }
+        .page-header { margin-bottom: 32px; }
+        .page-header h2 { font-size: 28px; font-weight: 800; color: var(--dark); }
+        .page-header p { color: #64748b; margin-top: 4px; }
+
+        /* STAT CARDS */
+        .stat-card { background: #fff; border-radius: 18px; padding: 26px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); position: relative; overflow: hidden; }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--green); }
+        .stat-card.blue::before { background: #3b82f6; }
+        .stat-card.purple::before { background: #8b5cf6; }
+        .stat-label { font-size: 13px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value { font-size: 36px; font-weight: 800; color: var(--dark); margin: 8px 0 4px; line-height: 1; }
+        .stat-icon { position: absolute; top: 20px; right: 20px; font-size: 28px; opacity: 0.12; color: var(--dark); }
+
+        /* QUICK ACTIONS */
+        .action-card {
+            background: #fff; border-radius: 18px; padding: 26px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            text-decoration: none; color: var(--dark); transition: all .3s; display: block; text-align: center;
+        }
+        .action-card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.12); color: var(--dark); }
+        .action-card i { font-size: 36px; margin-bottom: 12px; display: block; }
+        .action-card.green i { color: var(--green); }
+        .action-card.blue i { color: #3b82f6; }
+        .action-card.purple i { color: #8b5cf6; }
+        .action-card h6 { font-weight: 700; font-size: 15px; }
+        .action-card p { color: #64748b; font-size: 13px; margin-top: 4px; }
+
+        /* RECENT TURFS TABLE */
+        .section-card { background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-top: 28px; }
+        .section-card h5 { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+        .table { font-size: 14px; }
+        .table th { font-weight: 600; color: #64748b; border: none; }
+        .table td { vertical-align: middle; border-color: #f1f5f9; }
+        .sport-badge { padding: 3px 10px; border-radius: 50px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .badge-green { background: #dcfce7; color: #16a34a; }
+        .badge-blue { background: #dbeafe; color: #1d4ed8; }
+        .badge-yellow { background: #fef9c3; color: #a16207; }
+        .badge-purple { background: #f3e8ff; color: #7c3aed; }
+        .empty-row td { text-align: center; color: #94a3b8; padding: 30px; }
+
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; left: -240px; transition: left .3s; }
+            .main { margin-left: 0; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="brand">Turf<span>Book</span></div>
+    <nav>
+        <a th:href="@{/owner/dashboard}" class="active"><i class="fas fa-chart-pie"></i> Dashboard</a>
+        <a th:href="@{/owner/add-turf}"><i class="fas fa-plus-circle"></i> Add Turf</a>
+        <a th:href="@{/owner/my-turfs}"><i class="fas fa-map-marked-alt"></i> My Turfs</a>
+        <a th:href="@{/owner/bookings}"><i class="fas fa-calendar-check"></i> Bookings</a>
+        <a th:href="@{/turfs}"><i class="fas fa-search"></i> Browse Turfs</a>
+        <a th:href="@{/}"><i class="fas fa-home"></i> Home</a>
+    </nav>
+    <div class="logout-form">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn-logout-side"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </form>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+    <div class="page-header">
+        <h2>👋 Welcome back, <span th:text="${username}">Owner</span></h2>
+        <p>Here's an overview of your turf business</p>
+    </div>
+
+    <!-- STATS -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <i class="fas fa-map-marked-alt stat-icon"></i>
+                <div class="stat-label">My Turfs</div>
+                <div class="stat-value" th:text="${turfCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card blue">
+                <i class="fas fa-calendar-check stat-icon"></i>
+                <div class="stat-label">Total Bookings</div>
+                <div class="stat-value" th:text="${totalBookings}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card purple">
+                <i class="fas fa-rupee-sign stat-icon"></i>
+                <div class="stat-label">Total Revenue</div>
+                <div class="stat-value">₹<span th:text="${#numbers.formatInteger(totalRevenue, 1, 'COMMA')}">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="row g-3">
+        <div class="col-md-4">
+            <a th:href="@{/owner/add-turf}" class="action-card green">
+                <i class="fas fa-plus-circle"></i>
+                <h6>Add New Turf</h6>
+                <p>List a new turf with images and pricing</p>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a th:href="@{/owner/my-turfs}" class="action-card blue">
+                <i class="fas fa-map-marked-alt"></i>
+                <h6>Manage My Turfs</h6>
+                <p>View, edit or remove your listed turfs</p>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a th:href="@{/owner/bookings}" class="action-card purple">
+                <i class="fas fa-calendar-alt"></i>
+                <h6>View Bookings</h6>
+                <p>See all customer bookings for your turfs</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- RECENT TURFS -->
+    <div class="section-card">
+        <h5><i class="fas fa-list me-2 text-success"></i>My Turfs</h5>
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Name</th><th>Location</th><th>Sport</th><th>Price/hr</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${myTurfs == null or myTurfs.isEmpty()}">
+                    <td colspan="4" class="text-center text-muted py-4">
+                        <i class="fas fa-map-marker-alt me-2"></i>No turfs listed yet.
+                        <a th:href="@{/owner/add-turf}">Add your first turf →</a>
+                    </td>
+                </tr>
+                <tr th:each="turf : ${myTurfs}">
+                    <td class="fw-600" th:text="${turf.name}">Name</td>
+                    <td th:text="${turf.location}">Location</td>
+                    <td>
+                        <span class="sport-badge"
+                              th:classappend="${turf.sport == 'CRICKET' ? 'badge-yellow' : (turf.sport == 'BADMINTON' ? 'badge-purple' : 'badge-green')}"
+                              th:text="${turf.sport}">Sport</span>
+                    </td>
+                    <td>₹<span th:text="${turf.pricePerHour}">0</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

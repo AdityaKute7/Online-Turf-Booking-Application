@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>TurfBook – Book Your Turf Online</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --green: #16a34a;
+            --green-dark: #15803d;
+            --green-light: #dcfce7;
+            --dark: #0f172a;
+            --dark2: #1e293b;
+            --gray: #64748b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f8fafc; color: var(--dark); }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 14px 0;
+            position: fixed; top: 0; width: 100%; z-index: 999;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .navbar-brand { font-weight: 800; font-size: 22px; color: #fff !important; letter-spacing: -0.5px; }
+        .navbar-brand span { color: var(--green); }
+        .nav-link { color: rgba(255,255,255,0.8) !important; font-weight: 500; font-size: 15px; padding: 6px 12px !important; border-radius: 8px; transition: all .2s; }
+        .nav-link:hover { color: #fff !important; background: rgba(255,255,255,0.08); }
+        .btn-nav-register { background: var(--green) !important; color: #fff !important; border-radius: 8px !important; padding: 7px 18px !important; font-weight: 600; }
+        .btn-nav-register:hover { background: var(--green-dark) !important; transform: translateY(-1px); }
+        .btn-logout { background: none; border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.8) !important; border-radius: 8px; padding: 6px 14px; cursor: pointer; font-size: 14px; font-weight: 500; transition: .2s; }
+        .btn-logout:hover { background: rgba(255,255,255,0.1); color: #fff !important; }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, rgba(15,23,42,0.9) 0%, rgba(22,163,74,0.3) 100%),
+                        url('https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf?w=1600&auto=format&fit=crop&q=80') center/cover no-repeat;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .hero::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+            height: 120px;
+            background: linear-gradient(to top, #f8fafc, transparent);
+        }
+        .hero-content { text-align: center; color: #fff; z-index: 1; padding: 0 20px; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(22,163,74,0.2);
+            border: 1px solid rgba(22,163,74,0.4);
+            color: #86efac; padding: 6px 16px; border-radius: 50px;
+            font-size: 13px; font-weight: 600; margin-bottom: 24px;
+            backdrop-filter: blur(4px);
+        }
+        .hero h1 {
+            font-size: clamp(42px, 7vw, 76px); font-weight: 900;
+            line-height: 1.05; margin-bottom: 20px;
+            letter-spacing: -2px;
+        }
+        .hero h1 span { color: #4ade80; }
+        .hero p { font-size: 18px; opacity: 0.85; max-width: 520px; margin: 0 auto 36px; line-height: 1.6; }
+        .hero-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .btn-hero-primary {
+            background: var(--green); color: #fff; padding: 14px 32px;
+            border-radius: 12px; font-weight: 700; font-size: 16px;
+            text-decoration: none; border: none; cursor: pointer;
+            transition: all .3s; display: inline-flex; align-items: center; gap: 8px;
+            box-shadow: 0 8px 25px rgba(22,163,74,0.4);
+        }
+        .btn-hero-primary:hover { background: var(--green-dark); color: #fff; transform: translateY(-2px); box-shadow: 0 12px 35px rgba(22,163,74,0.5); }
+        .btn-hero-secondary {
+            background: rgba(255,255,255,0.12); color: #fff; padding: 14px 32px;
+            border-radius: 12px; font-weight: 600; font-size: 16px;
+            text-decoration: none; border: 1px solid rgba(255,255,255,0.25);
+            transition: all .3s; backdrop-filter: blur(4px);
+        }
+        .btn-hero-secondary:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+        /* ===== STATS ===== */
+        .stats-section { background: var(--dark); padding: 50px 0; }
+        .stat-item { text-align: center; color: #fff; }
+        .stat-item .number { font-size: 40px; font-weight: 800; color: #4ade80; line-height: 1; }
+        .stat-item .label { font-size: 14px; color: rgba(255,255,255,0.6); margin-top: 6px; font-weight: 500; }
+
+        /* ===== SPORTS CATEGORIES ===== */
+        .section { padding: 80px 0; }
+        .section-label { font-size: 13px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; }
+        .section-title { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
+        .section-subtitle { color: var(--gray); margin-top: 10px; font-size: 16px; }
+
+        .sport-card {
+            border-radius: 20px; overflow: hidden; position: relative;
+            height: 200px; cursor: pointer; transition: transform .3s, box-shadow .3s;
+            text-decoration: none; display: block;
+        }
+        .sport-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+        .sport-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+        .sport-card:hover img { transform: scale(1.06); }
+        .sport-card-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 60%);
+            display: flex; align-items: flex-end; padding: 20px;
+        }
+        .sport-card-label { color: #fff; font-size: 18px; font-weight: 700; }
+        .sport-card-count { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 2px; }
+
+        /* ===== FEATURED TURFS ===== */
+        .turfs-section { background: #f1f5f9; padding: 80px 0; }
+        .turf-card {
+            background: #fff; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.07); transition: all .3s;
+        }
+        .turf-card:hover { transform: translateY(-8px); box-shadow: 0 16px 40px rgba(0,0,0,0.14); }
+        .turf-card img { width: 100%; height: 200px; object-fit: cover; }
+        .turf-card-body { padding: 20px; }
+        .turf-card-body h5 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+        .turf-location { color: var(--gray); font-size: 13px; display: flex; align-items: center; gap: 5px; }
+        .sport-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 50px;
+            font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .sport-badge.football { background: #dbeafe; color: #1d4ed8; }
+        .sport-badge.cricket { background: #fef9c3; color: #a16207; }
+        .sport-badge.badminton { background: #fce7f3; color: #be185d; }
+        .sport-badge.box_cricket { background: #f3e8ff; color: #7c3aed; }
+        .turf-price { font-size: 18px; font-weight: 800; color: var(--green); }
+        .turf-price span { font-size: 12px; font-weight: 500; color: var(--gray); }
+        .btn-book {
+            background: var(--green); color: #fff; border: none;
+            padding: 10px 20px; border-radius: 10px; font-weight: 600;
+            width: 100%; margin-top: 14px; font-size: 14px;
+            transition: all .2s; text-decoration: none; display: block; text-align: center;
+        }
+        .btn-book:hover { background: var(--green-dark); color: #fff; transform: translateY(-1px); }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--gray); }
+        .empty-state i { font-size: 50px; margin-bottom: 16px; display: block; }
+
+        /* ===== HOW IT WORKS ===== */
+        .how-section { padding: 80px 0; }
+        .step-card { text-align: center; padding: 30px 20px; }
+        .step-number {
+            width: 60px; height: 60px; background: var(--green-light); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; font-weight: 800; color: var(--green);
+            margin: 0 auto 18px;
+        }
+        .step-card h5 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .step-card p { color: var(--gray); font-size: 14px; line-height: 1.6; }
+
+        /* ===== CTA ===== */
+        .cta-section {
+            background: linear-gradient(135deg, var(--dark) 0%, #1a3a2a 100%);
+            padding: 100px 20px; text-align: center; color: #fff;
+        }
+        .cta-section h2 { font-size: 46px; font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; }
+        .cta-section p { font-size: 18px; opacity: 0.75; margin-bottom: 36px; }
+
+        /* ===== FOOTER ===== */
+        footer { background: var(--dark); color: rgba(255,255,255,0.5); text-align: center; padding: 24px; font-size: 13px; }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 38px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">Turf<span>Book</span></a>
+        <button class="navbar-toggler border-0" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto align-items-center gap-1">
+                <li class="nav-item"><a class="nav-link" th:href="@{/}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/turfs}">Browse Turfs</a></li>
+
+                <!-- Not logged in -->
+                <li class="nav-item" sec:authorize="isAnonymous()">
+                    <a class="nav-link" th:href="@{/login}">Login</a>
+                </li>
+                <li class="nav-item" sec:authorize="isAnonymous()">
+                    <a class="nav-link btn-nav-register" th:href="@{/register}">Register</a>
+                </li>
+
+                <!-- Customer logged in -->
+                <li class="nav-item" sec:authorize="hasAuthority('CUSTOMER')">
+                    <a class="nav-link" th:href="@{/customer/dashboard}"><i class="fas fa-user me-1"></i>My Bookings</a>
+                </li>
+
+                <!-- Owner logged in -->
+                <li class="nav-item" sec:authorize="hasAuthority('OWNER')">
+                    <a class="nav-link" th:href="@{/owner/dashboard}"><i class="fas fa-store me-1"></i>Dashboard</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('OWNER')">
+                    <a class="nav-link" th:href="@{/owner/add-turf}"><i class="fas fa-plus me-1"></i>Add Turf</a>
+                </li>
+
+                <!-- Logout -->
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-badge"><i class="fas fa-circle-check"></i> Trusted by 10,000+ Players</div>
+        <h1>Book Your <span>Dream Turf</span><br>In Seconds</h1>
+        <p>Football • Cricket • Badminton • Box Cricket<br>Premium grounds, instant booking, zero hassle.</p>
+        <div class="hero-buttons">
+            <a th:href="@{/turfs}" class="btn-hero-primary"><i class="fas fa-search"></i> Browse Turfs</a>
+            <a th:href="@{/register}" class="btn-hero-secondary" sec:authorize="isAnonymous()">Get Started Free</a>
+            <a th:href="@{/customer/dashboard}" class="btn-hero-secondary" sec:authorize="hasAuthority('CUSTOMER')">My Bookings</a>
+            <a th:href="@{/owner/dashboard}" class="btn-hero-secondary" sec:authorize="hasAuthority('OWNER')">Owner Dashboard</a>
+        </div>
+    </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-item"><div class="number">500+</div><div class="label">Premium Turfs</div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item"><div class="number">10K+</div><div class="label">Happy Players</div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item"><div class="number">25+</div><div class="label">Cities Covered</div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item"><div class="number">4.8★</div><div class="label">Average Rating</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SPORTS CATEGORIES -->
+<section class="section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">Sports</div>
+            <h2 class="section-title">Play What You Love</h2>
+            <p class="section-subtitle">Choose your sport and find the best venues near you</p>
+        </div>
+        <div class="row g-3">
+            <div class="col-6 col-md-3">
+                <a th:href="@{/turfs(sport='FOOTBALL')}" class="sport-card">
+                    <img src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=500&auto=format&fit=crop&q=60" alt="Football">
+                    <div class="sport-card-overlay">
+                        <div><div class="sport-card-label">⚽ Football</div></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a th:href="@{/turfs(sport='CRICKET')}" class="sport-card">
+                    <img src="https://images.unsplash.com/photo-1624193634221-33b652971323?w=500&auto=format&fit=crop&q=60" alt="Cricket">
+                    <div class="sport-card-overlay">
+                        <div><div class="sport-card-label">🏏 Cricket</div></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a th:href="@{/turfs(sport='BADMINTON')}" class="sport-card">
+                    <img src="https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=500&auto=format&fit=crop&q=60" alt="Badminton">
+                    <div class="sport-card-overlay">
+                        <div><div class="sport-card-label">🏸 Badminton</div></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a th:href="@{/turfs(sport='BOX_CRICKET')}" class="sport-card">
+                    <img src="https://images.unsplash.com/photo-1595210382266-2d0077c1f541?w=500&auto=format&fit=crop&q=60" alt="Box Cricket">
+                    <div class="sport-card-overlay">
+                        <div><div class="sport-card-label">🏟 Box Cricket</div></div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURED TURFS -->
+<section class="turfs-section">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <div class="section-label">Featured</div>
+                <h2 class="section-title">Top Turfs</h2>
+            </div>
+            <a th:href="@{/turfs}" class="btn btn-outline-success btn-sm fw-600">View All →</a>
+        </div>
+
+        <!-- Turfs from DB -->
+        <div class="row g-4" th:if="${turfs != null and !turfs.isEmpty()}">
+            <div class="col-md-4" th:each="turf, i : ${turfs}" th:if="${i.index < 6}">
+                <div class="turf-card">
+                    <img th:src="${turf.imagePath}" th:alt="${turf.name}" onerror="this.src='https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=500&auto=format&fit=crop&q=60'">
+                    <div class="turf-card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="sport-badge" th:classappend="${turf.sport != null ? turf.sport.toLowerCase().replace('_', '') : 'football'}" th:text="${turf.sport}">Sport</span>
+                            <span class="turf-price" th:text="'₹' + ${turf.pricePerHour}">₹1200</span>
+                        </div>
+                        <h5 th:text="${turf.name}">Turf Name</h5>
+                        <div class="turf-location"><i class="fas fa-map-marker-alt"></i><span th:text="${turf.location}">Location</span></div>
+                        <a th:href="@{/customer/book-turf/{id}(id=${turf.id})}" class="btn-book" sec:authorize="hasAuthority('CUSTOMER')">
+                            <i class="fas fa-calendar-check me-1"></i> Book Now
+                        </a>
+                        <a th:href="@{/login}" class="btn-book" sec:authorize="isAnonymous()">
+                            <i class="fas fa-sign-in-alt me-1"></i> Login to Book
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty-state" th:if="${turfs == null or turfs.isEmpty()}">
+            <i class="fas fa-futbol text-secondary"></i>
+            <h5 class="fw-bold text-dark">No turfs listed yet</h5>
+            <p>Owners can add turfs – be the first!</p>
+            <a th:href="@{/register}" class="btn btn-success mt-2">Register as Owner</a>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">Process</div>
+            <h2 class="section-title">How It Works</h2>
+        </div>
+        <div class="row">
+            <div class="col-md-4"><div class="step-card">
+                <div class="step-number">1</div>
+                <h5>Browse Turfs</h5>
+                <p>Search and filter from hundreds of premium sports venues near you by sport, location, or price.</p>
+            </div></div>
+            <div class="col-md-4"><div class="step-card">
+                <div class="step-number">2</div>
+                <h5>Pick a Slot</h5>
+                <p>Select your preferred date and time slot. See real-time availability so you never double-book.</p>
+            </div></div>
+            <div class="col-md-4"><div class="step-card">
+                <div class="step-number">3</div>
+                <h5>Play!</h5>
+                <p>Show up and enjoy your game. Manage or cancel your bookings anytime from your dashboard.</p>
+            </div></div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta-section">
+    <h2>Ready to Hit the Ground?</h2>
+    <p>Join thousands of players booking turfs every day.</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <a th:href="@{/register}" class="btn-hero-primary" sec:authorize="isAnonymous()"><i class="fas fa-user-plus me-2"></i>Join as Player</a>
+        <a th:href="@{/register}" class="btn-hero-secondary" sec:authorize="isAnonymous()"><i class="fas fa-store me-2"></i>List Your Turf</a>
+        <a th:href="@{/turfs}" class="btn-hero-primary" sec:authorize="isAuthenticated()"><i class="fas fa-search me-2"></i>Browse All Turfs</a>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <p>© 2026 TurfBook – Online Turf Booking System | Developed by Aditya Kute</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

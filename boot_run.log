@@ -1,0 +1,95 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---< com.codeWithRaman.implementation:RegisterAndLoginWithSecurity >----
+[INFO] Building RegisterAndLoginWithSecurity 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.3.4:run (default-cli) > test-compile @ RegisterAndLoginWithSecurity >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ RegisterAndLoginWithSecurity ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 13 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ RegisterAndLoginWithSecurity ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 17 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ RegisterAndLoginWithSecurity ---
+[INFO] skip non existing resourceDirectory C:\Users\ASUS\Desktop\springbootLoginAndRegistrationWithMySQL\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ RegisterAndLoginWithSecurity ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] <<< spring-boot:3.3.4:run (default-cli) < test-compile @ RegisterAndLoginWithSecurity <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.3.4:run (default-cli) @ RegisterAndLoginWithSecurity ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.4)
+
+2026-03-10T02:16:10.547+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] .RegisterAndLoginWithSecurityApplication : Starting RegisterAndLoginWithSecurityApplication using Java 21.0.1 with PID 5456 (C:\Users\ASUS\Desktop\springbootLoginAndRegistrationWithMySQL\target\classes started by ASUS in C:\Users\ASUS\Desktop\springbootLoginAndRegistrationWithMySQL)
+2026-03-10T02:16:10.551+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] .RegisterAndLoginWithSecurityApplication : No active profile set, falling back to 1 default profile: "default"
+2026-03-10T02:16:11.783+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-10T02:16:11.939+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 124 ms. Found 3 JPA repository interfaces.
+2026-03-10T02:16:14.031+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-03-10T02:16:14.060+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-03-10T02:16:14.060+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.30]
+2026-03-10T02:16:14.179+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-03-10T02:16:14.181+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 3556 ms
+2026-03-10T02:16:14.491+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-10T02:16:14.583+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-03-10T02:16:14.630+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-10T02:16:15.079+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-10T02:16:15.127+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-10T02:16:15.454+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@376b5cb2
+2026-03-10T02:16:15.455+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-10T02:16:15.505+05:30  WARN 5456 --- [RegisterAndLoginWithSecurity] [           main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-03-10T02:16:17.003+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-10T02:16:17.178+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-10T02:16:17.650+05:30  WARN 5456 --- [RegisterAndLoginWithSecurity] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-10T02:16:17.685+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authProvider
+2026-03-10T02:16:17.686+05:30  WARN 5456 --- [RegisterAndLoginWithSecurity] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used for username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider.
+2026-03-10T02:16:18.299+05:30  WARN 5456 --- [RegisterAndLoginWithSecurity] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'
+2026-03-10T02:16:18.301+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-03-10T02:16:18.303+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-03-10T02:16:18.309+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-03-10T02:16:18.329+05:30  INFO 5456 --- [RegisterAndLoginWithSecurity] [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-03-10T02:16:18.354+05:30 ERROR 5456 --- [RegisterAndLoginWithSecurity] [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Web server failed to start. Port 8080 was already in use.
+
+Action:
+
+Identify and stop the process that's listening on port 8080 or configure this application to listen on another port.
+
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  16.569 s
+[INFO] Finished at: 2026-03-10T02:16:18+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.3.4:run (default-cli) on project RegisterAndLoginWithSecurity: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
